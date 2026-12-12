@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [master, dev, obs-33]
+    branches: [master, dev]
   workflow_dispatch:
   pull_request:
     branches: [master]
