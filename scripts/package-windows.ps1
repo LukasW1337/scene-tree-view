@@ -5,10 +5,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# Staging layout (system-level, unzip into C:\Program Files)
+# Staging layout (OBS 33 plugin layout, unzip into C:\ProgramData\obs-studio\plugins)
 $stage = Join-Path $OutDir 'obs-scene-tree-view-windows-x64'
-$binDir = Join-Path $stage 'obs-studio/obs-plugins/64bit'
-$locDir = Join-Path $stage 'obs-studio/data/obs-plugins/obs_scene_tree_view/locale'
+$binDir = Join-Path $stage 'obs_scene_tree_view'
+$locDir = Join-Path $stage 'obs_scene_tree_view/data/locale'
 
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
@@ -28,21 +28,23 @@ Copy-Item -Path 'data/locale/*.ini' -Destination $locDir -Force
 
 # INSTALL instructions
 $installTxt = @"
-Installation Instructions for Windows (System-Level)
-===================================================
+Installation Instructions for Windows
+=====================================
 
 1) Close OBS Studio completely (ensure obs64.exe is not running).
-2) Extract this entire archive into C:\Program Files
+2) Extract this archive into C:\ProgramData\obs-studio\plugins
    - You should end up with:
-     C:\Program Files\obs-studio\obs-plugins\64bit\obs_scene_tree_view.dll
-     C:\Program Files\obs-studio\obs-plugins\64bit\obs_scene_tree_view.pdb (optional)
-     C:\Program Files\obs-studio\data\obs-plugins\obs_scene_tree_view\locale\*.ini
+     C:\ProgramData\obs-studio\plugins\obs_scene_tree_view\obs_scene_tree_view.dll
+     C:\ProgramData\obs-studio\plugins\obs_scene_tree_view\data\locale\*.ini
 3) Start OBS Studio.
-4) Enable the dock via: View -> Docks -> Scene Tree View (Reset UI if needed).
+4) Enable the dock via: Docks -> Scene Tree View (Reset UI if needed).
 
 Notes:
-- This is a system-level install and may require Administrator privileges.
-- OBS 32.x is required.
+- Built for OBS 33. This is the plugin layout OBS 33 uses; the old
+  C:\Program Files\obs-studio\obs-plugins\64bit location is legacy and
+  OBS 34 is expected to stop loading plugins from it.
+- If an older copy exists in C:\Program Files\obs-studio\obs-plugins\64bit,
+  delete it so only one version is loaded.
 "@
 $installPath = Join-Path $stage 'INSTALL.txt'
 Set-Content -Path $installPath -Value $installTxt -Encoding UTF8

@@ -395,8 +395,13 @@ void ObsSceneTreeView::on_stvTree_customContextMenuRequested(const QPoint &pos)
 				bool show =
 				    obs_data_get_bool(settings, "show_in_multiview");
 				obs_data_set_bool(settings, "show_in_multiview", !show);
-				// Workaround because OBSProjector::UpdateMultiviewProjectors() isn't available to modules
-				QMetaObject::invokeMethod(main_window, "ScenesReordered");
+				// OBSProjector::UpdateMultiviewProjectors() isn't available to modules.
+				// OBSBasic::ScenesReordered() no longer exists (OBS 32+); the main
+				// window refreshes multiview projectors whenever the built-in scene
+				// list emits scenesReordered(), so emit that instead.
+				QWidget *scenes = main_window->findChild<QWidget *>("scenes");
+				if (!scenes || !QMetaObject::invokeMethod(scenes, "scenesReordered"))
+					QMetaObject::invokeMethod(main_window, "ScenesReordered");
 			};
 
 			connect(multiviewAction, &QAction::triggered,

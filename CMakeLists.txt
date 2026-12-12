@@ -12,7 +12,7 @@ set(LIB_CONFIG_NAME "${LIBRARY_NAME}Config")
 set(LIB_VERSION_NAME "${LIB_CONFIG_NAME}Version")
 
 cmake_minimum_required(VERSION 3.25)
-project("${PROJECT_NAME}" VERSION 0.2.0)
+project("${PROJECT_NAME}" VERSION 0.3.0)
 
 # Platform detection
 if(WIN32)

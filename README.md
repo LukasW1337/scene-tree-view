@@ -11,14 +11,13 @@ A powerful OBS Studio plugin that adds a hierarchical scene tree view dock, enab
 
 | Platform | Architecture | OBS Version | Status |
 |----------|-------------|-------------|--------|
-| **Windows** | x64 | 32.x+ | ✅ Fully Supported |
-| **Linux** | x86_64 | 32.x+ | ✅ Fully Supported |
-| **macOS** | x64 + arm64 (Universal) | 32.x+ | ✅ Fully Supported |
+| **Windows** | x64 | 33.x | Built for OBS 33.0.3 (Qt 6.11) |
+| **Linux** | x86_64 | 33.x | Must match your libobs version |
+| **macOS** | x64 + arm64 (Universal) | 33.x | Unsigned (requires Gatekeeper bypass) |
 
 **Notes:**
-- **Windows**: Pre-built binaries available in releases
-- **Linux**: Requires strict OBS 32.x version matching (libobs 32)
-- **macOS**: Universal binary supports both Intel and Apple Silicon Macs; unsigned (requires Gatekeeper bypass)
+- This fork targets **OBS 33**. OBS 33 ships Qt 6.11, and the plugin must be built against the same Qt as the OBS it runs in, so builds made for OBS 32 (Qt 6.8) don't load in OBS 33.
+- For OBS 32, use the upstream 0.2.0 release.
 
 ## Features
 
@@ -33,75 +32,22 @@ A powerful OBS Studio plugin that adds a hierarchical scene tree view dock, enab
 
 ## Releases
 
-Official builds for Windows, macOS, and Linux are published on the GitHub Releases page:
-- https://github.com/TheThirdRail/obs_scene_tree_view/releases
-
-Each ZIP is packaged with a system-level folder layout so you can unzip directly into your system directories and everything “falls into place.” An INSTALL.txt is included inside each ZIP with step-by-step instructions.
-
-- Windows: unzip into C:\\Program Files (includes DLL + PDB + locales)
-- macOS: unzip into / (Library/Application Support paths)
-- Linux: unzip into / (usr/lib + usr/share paths)
-
-
-## Prerequisites (Windows)
-
-- Windows 10/11 (64-bit)
-- OBS Studio 32.0.1+ installed (runtime)
-- CMake 3.28+
-- Visual Studio 2022 (MSVC, v143) with Desktop development with C++
-- Qt 6.8.3 EXACT (provided by the OBS deps pack below)
-- Git
-- OBS source and dependency pack (SDK paths for headers/libs):
-  - OBS source: `C:\OBS-SDK\obs-studio-src`
-  - OBS deps (Qt 6.8.3 pack): `C:\OBS-SDK\obs-studio-src\.deps\obs-deps-qt6-2025-08-23-x64`
-
-Notes:
-- These binaries require OBS Studio 32.0.1+ (built against libobs 32 and Qt 6.8.3). Older OBS releases are not ABI-compatible with this build.
-- Qt version must match the OBS runtime’s Qt exactly. For OBS 32.0.1, use Qt 6.8.3.
-- Mixing Qt versions (e.g., building against 6.9.x while running OBS with 6.8.3) will prevent the plugin from loading.
+Builds are published on this repository's GitHub Releases page. CI builds against OBS 33.0.3 and obs-deps 2026-10-23 (the versions OBS 33 itself uses).
 
 ## Installation from Release ZIP (Windows)
 
-For end users, the easiest way to install is with a pre-built release ZIP that contains only the plugin binaries.
+1) Close OBS Studio completely.
+2) Extract the ZIP into `C:\ProgramData\obs-studio\plugins\`. You should end up with:
+   - `C:\ProgramData\obs-studio\plugins\obs_scene_tree_view\obs_scene_tree_view.dll`
+   - `C:\ProgramData\obs-studio\plugins\obs_scene_tree_view\data\locale\*.ini`
+3) If you have an older copy in `C:\Program Files\obs-studio\obs-plugins\64bit\`, delete `obs_scene_tree_view.dll` (and `.pdb`) there so only one version loads. That legacy location is expected to stop working in OBS 34.
+4) Start OBS and enable the dock: Docks → Scene Tree View (Docks → Reset UI if it doesn't appear).
 
-1) Download the latest release ZIP from this repository's GitHub Releases page.
-   - The ZIP includes: `obs_scene_tree_view.dll` and `obs_scene_tree_view.pdb`
-2) Close OBS Studio if it is running.
-3) Extract the ZIP to a temporary folder.
-4) Copy the following files to the OBS 64-bit plugins folder:
-   - `obs_scene_tree_view.dll`
-   - `obs_scene_tree_view.pdb`
-   - Destination: `C:\Program Files\obs-studio\obs-plugins\64bit\`
-   - Note: Copying into `Program Files` may require administrator privileges.
-     - Example (PowerShell, run as Administrator):
-       ```powershell
-       $dest = "C:\Program Files\obs-studio\obs-plugins\64bit"
-       Copy-Item ".\obs_scene_tree_view.dll" $dest -Force
-       Copy-Item ".\obs_scene_tree_view.pdb" $dest -Force
-       ```
-5) Launch OBS Studio and verify the plugin loaded:
-   - View → Docks → Scene Tree View (check it)
-   - If it doesn't appear: View → Docks → Reset UI, then re-check the dock
-6) If OBS was open during the copy, restart OBS to load the new plugin binaries.
+## Building (Windows)
 
-## Installation (Windows)
-
-After building, install the plugin into the system OBS installation:
-
-1) Close OBS Studio
-2) Copy the built DLL (v0.1.9) to the 64-bit plugins folder:
-   - From: `d:\Coding\obs-plugins\obs_scene_tree_view\build_qt683\RelWithDebInfo\obs_scene_tree_view.dll`
-   - To:   `C:\Program Files\obs-studio\obs-plugins\64bit\obs_scene_tree_view.dll`
-3) Copy locale files (for translated titles/strings):
-   - From: `d:\Coding\obs-plugins\obs_scene_tree_view\data\locale\`
-   - To:   `C:\Program Files\obs-studio\data\obs-plugins\obs_scene_tree_view\locale\`
-   - Example (PowerShell, run as Admin):
-     ```powershell
-     robocopy "data\locale" "C:\Program Files\obs-studio\data\obs-plugins\obs_scene_tree_view\locale" /E
-     ```
-4) Launch OBS Studio and enable the dock:
-   - View → Docks → Scene Tree View (check it)
-5) If you don’t see it immediately, use View → Docks → Reset UI once, then re-check the dock.
+- Visual Studio 2022 (MSVC v143), CMake 3.28+
+- OBS Studio 33.0.3 source, and the matching obs-deps and Qt6 packs (2026-10-23)
+- See `.github/workflows/build.yml` for the exact steps CI runs.
 
 ## Installation from Release ZIP (Linux)
 
@@ -118,7 +64,7 @@ After building, install the plugin into the system OBS installation:
 
 **Important Notes:**
 - This is a system-level install and requires root privileges
-- OBS 32.x is required (strict version matching)
+- OBS 33.x is required (strict version matching)
 - Plugin must be built against the same libobs version as your OBS installation
 
 ## Installation from Flatpak (Linux)
@@ -174,7 +120,7 @@ For users who install OBS Studio via Flatpak, you can install the plugin as a Fl
 
 **Important Notes:**
 - This is a system-level install and may require administrator privileges
-- OBS 32.x is required
+- OBS 33.x is required
 - Universal binary (x86_64 + arm64) for Intel and Apple Silicon Macs
 - Plugin is NOT code-signed; Gatekeeper bypass is required on first launch
 
@@ -323,7 +269,7 @@ sudo cmake --install . --config Release
    - If missing: View → Docks → Reset UI, then re-check the dock entry.
 3. Check OBS logs for clues (Help → Log Files):
    - Look for lines containing `obs_scene_tree_view` and `registered via`.
-4. Ensure OBS Studio is 32.0.1+ (Help → About OBS Studio).
+4. Ensure OBS Studio is 33.0.3+ (Help → About OBS Studio).
 
 ### Build Errors
 
@@ -340,7 +286,7 @@ sudo cmake --install . --config Release
 **Problem**: Qt version mismatch (plugin loads fails or dock missing without clear error)
 
 **Solutions**:
-1. OBS 32.0.1 uses Qt 6.8.3. Build the plugin against Qt 6.8.3 exactly (from the obs-deps pack).
+1. OBS 33.0.3 uses Qt 6.11. Build the plugin against the Qt from the obs-deps 2026-10-23 pack.
 2. Confirm CMake is using `-DQt6_DIR="C:\OBS-SDK\obs-studio-src\.deps\obs-deps-qt6-2025-08-23-x64\qt6\lib\cmake\Qt6"`.
 
 **Problem**: "C++17 or later required" error
@@ -354,7 +300,7 @@ sudo cmake --install . --config Release
 **Problem**: Plugin crashes when adding/removing scenes
 
 **Solutions**:
-1. Update OBS Studio to the latest 32.x version
+1. Update OBS Studio to the latest 33.x version
 2. Check OBS logs for specific error messages
 3. Try disabling other plugins to isolate the issue
 4. Report the issue with logs attached
