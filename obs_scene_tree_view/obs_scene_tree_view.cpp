@@ -79,7 +79,7 @@ MODULE_EXPORT bool obs_module_load(void)
 	blog(LOG_INFO, "[%s] loaded version %s", obs_module_name(), PROJECT_VERSION);
 
 	BPtr<char> stv_config_path = obs_module_config_path("");
-	if(!os_mkdir(stv_config_path))
+	if(os_mkdirs(stv_config_path) == MKDIR_ERROR)
 		blog(LOG_WARNING, "[%s] failed to create config dir '%s'", obs_module_name(), stv_config_path.Get());
 
 	QMainWindow *main_window = reinterpret_cast<QMainWindow*>(obs_frontend_get_main_window());
