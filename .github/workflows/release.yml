@@ -19,7 +19,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2025-vs2026
             platform: windows-x64
             script: ./scripts/package-windows.ps1 -BuildDir build -OutDir dist
             shell: pwsh
@@ -45,7 +45,7 @@ jobs:
           submodules: recursive
 
       - name: Setup Build Environment (Windows)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2025-vs2026'
         uses: microsoft/setup-msbuild@v2
 
       - name: Install Dependencies (Linux)
@@ -139,7 +139,7 @@ jobs:
             --config Release --prefix "${{ github.workspace }}/obs-build" --component Development
 
       - name: Download OBS Dependencies (Windows)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2025-vs2026'
         shell: pwsh
         run: |
           # Download pre-built OBS dependencies
@@ -169,13 +169,13 @@ jobs:
           Expand-Archive -Path $OBS_FILE -DestinationPath "${{ github.workspace }}" -Force
 
       - name: Build OBS libobs (Windows)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2025-vs2026'
         shell: pwsh
         run: |
           Write-Host "Configuring OBS Studio..."
           cmake -S "${{ github.workspace }}/obs-studio-33.0.3" `
             -B "${{ github.workspace }}/obs-studio-33.0.3/build" `
-            -G "Visual Studio 17 2022" -A x64 `
+            -G "Visual Studio 18 2026" -A x64 `
             -DENABLE_PLUGINS=OFF -DENABLE_UI=OFF -DENABLE_SCRIPTING=OFF `
             -DCMAKE_PREFIX_PATH="${{ github.workspace }}/obs-deps;${{ github.workspace }}/qt6-deps"
 
@@ -188,18 +188,18 @@ jobs:
             --config Release --prefix "${{ github.workspace }}/obs-build" --component Development
 
       - name: Build Plugin (Windows)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-2025-vs2026'
         shell: pwsh
         run: |
           Write-Host "Configuring plugin..."
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
+          cmake -S . -B build -G "Visual Studio 18 2026" -A x64 `
             -DCMAKE_PREFIX_PATH="${{ github.workspace }}/obs-deps;${{ github.workspace }}/obs-build;${{ github.workspace }}/qt6-deps"
 
           Write-Host "Building plugin..."
           cmake --build build --config Release
 
       - name: Build Plugin (Linux/macOS)
-        if: matrix.os != 'windows-latest'
+        if: matrix.os != 'windows-2025-vs2026'
         run: |
           if [ "${{ matrix.os }}" = "macos-15" ]; then
             echo "Configuring plugin for macOS..."
